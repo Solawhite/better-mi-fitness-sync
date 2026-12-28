@@ -1,0 +1,20 @@
+name: Upstream Sync
+permissions:
+  contents: write
+on:
+  schedule:
+    - cron: "0 2 * * *"      # 每天 UTC 0 点（北京时间早 8 点）同步一次
+  workflow_dispatch:          # 允许手动触发，方便测试
+jobs:
+  sync_latest_from_upstream:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.repository.fork }}   # 仅在 fork 仓库中生效
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync upstream changes
+        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
+        with:
+          upstream_sync_repo: ilyasaftr/better-mi-fitness-sync
+          upstream_sync_branch: main
+          target_sync_branch: main
+          target_repo_token: ${{ secrets.GITHUB_TOKEN }}  # 自动生成，无需手动配置
